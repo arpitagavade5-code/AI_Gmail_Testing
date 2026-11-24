@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QA Practice Page</title>
+</head>
+<body>
+
+    <h1>Search Practice</h1>
+
+    <input id="search" placeholder="Enter search text">
+    <button id="searchButton" onclick="showResult()">Search</button>
+
+    <p id="result"></p>
+
+    <script>
+        function showResult() {
+            const text = document.getElementById("search").value;
+
+            if (text.trim() === "") {
+                document.getElementById("result").innerText =
+                    "Please enter search text";
+            }
+            else {
+                document.getElementById("result").innerText =
+                    "You searched for: " + text;
+            }
+        }
+    </script>
+
+</body>
+</html>

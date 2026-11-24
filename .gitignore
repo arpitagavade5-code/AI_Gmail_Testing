@@ -1,0 +1,19 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Test reports and screenshots
+reports/
+screenshots/
+
+# Gmail sensitive credentials
+auth/credentials.json
+auth/token.json
+auth/gmail_state.json
+
+# Environment variables
+.env
