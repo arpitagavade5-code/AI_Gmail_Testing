@@ -142,7 +142,7 @@ The following test cases describe the planned validation scenarios. Actual resul
 | Test Environment | Windows 11 |
 | Automation Tool | Python and Pytest |
 | API | Gmail API |
-| Total Designed Test Cases | 45 |
+| Total Designed Test Cases | 37 |
 | Actual Passed | To be updated after execution |
 | Actual Failed | To be updated after execution |
 | Blocked | To be updated after execution |
