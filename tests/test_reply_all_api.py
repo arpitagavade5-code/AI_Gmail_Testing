@@ -6,83 +6,164 @@ import base64
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 
-TOKEN_FILE = Path(__file__).parent.parent / "auth" / "token.json"
+
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+TOKEN_FILE = PROJECT_DIR / "auth" / "token.json"
 
 SCOPES = [
     "https://www.googleapis.com/auth/gmail.readonly",
     "https://www.googleapis.com/auth/gmail.send"
 ]
 
+TEST_SUBJECT = "QA Automation Test Email"
 
-def test_reply_all_to_email():
+REPLY_ALL_BODY = (
+    "This is an automated Reply All created by our Gmail QA project."
+)
+
+
+def get_gmail_service():
+
+    assert TOKEN_FILE.exists(), "Gmail token file not found"
+
     creds = Credentials.from_authorized_user_file(
         str(TOKEN_FILE), SCOPES
     )
 
-    service = build("gmail", "v1", credentials=creds)
+    return build("gmail", "v1", credentials=creds)
+
+
+def get_original_email(service):
 
     results = service.users().messages().list(
         userId="me",
-        q="in:sent subject:QA Automation Test Email",
-        maxResults=1
+        q=f'in:sent subject:"{TEST_SUBJECT}"',
+        maxResults=20
     ).execute()
 
     messages = results.get("messages", [])
 
-    assert messages, "Original test email not found in Sent"
+    for message in messages:
 
-    original = service.users().messages().get(
-        userId="me",
-        id=messages[0]["id"],
-        format="metadata",
-        metadataHeaders=["Subject", "To", "Cc", "Message-ID"]
-    ).execute()
+        original = service.users().messages().get(
+            userId="me",
+            id=message["id"],
+            format="metadata",
+            metadataHeaders=[
+                "Subject", "To", "Cc", "Message-ID"
+            ]
+        ).execute()
 
-    headers = original.get("payload", {}).get("headers", [])
+        headers = original.get(
+            "payload", {}
+        ).get("headers", [])
 
-    header_map = {
-        h["name"].lower(): h["value"]
-        for h in headers
-    }
+        header_map = {
+            h["name"].lower(): h["value"]
+            for h in headers
+        }
 
-    recipient = header_map.get("to")
-    cc = header_map.get("cc")
-    subject = header_map.get("subject", "Email")
-    original_message_id = header_map.get("message-id")
+        if header_map.get("subject") == TEST_SUBJECT:
+            return original, header_map
+
+    raise AssertionError("Original test email not found")
+
+
+def test_reply_all_to_email():
+
+    service = get_gmail_service()
+
+    # Step 1: Find original email
+    original, headers = get_original_email(service)
+
+    original_to = headers.get("to")
+    original_cc = headers.get("cc")
+    original_message_id = headers.get("message-id")
     thread_id = original["threadId"]
 
-    assert recipient, "Original To recipient not found"
+    assert original_to, "Original To recipient not found"
+    assert original_message_id, "Original Message-ID not found"
 
-    reply = MIMEText(
-        "This is an automated Reply All created by our Gmail QA project."
-    )
+    print("\nStep 1 Passed: Original email found")
 
-    reply["to"] = recipient
+    # Step 2: Prepare Reply All
+    reply = MIMEText(REPLY_ALL_BODY)
 
-    if cc:
-        reply["cc"] = cc
+    reply["to"] = original_to
 
-    reply["subject"] = "Re: " + subject
+    if original_cc:
+        reply["cc"] = original_cc
 
-    if original_message_id:
-        reply["In-Reply-To"] = original_message_id
-        reply["References"] = original_message_id
+    reply["subject"] = "Re: " + TEST_SUBJECT
+    reply["In-Reply-To"] = original_message_id
+    reply["References"] = original_message_id
 
     encoded_message = base64.urlsafe_b64encode(
         reply.as_bytes()
     ).decode()
 
-    body = {
-        "raw": encoded_message,
-        "threadId": thread_id
-    }
-
+    # Step 3: Send Reply All in the original thread
     sent_reply = service.users().messages().send(
-        userId="me", body=body
+        userId="me",
+        body={
+            "raw": encoded_message,
+            "threadId": thread_id
+        }
     ).execute()
 
-    print("\nReply All sent successfully!")
-    print("Thread ID:", sent_reply["threadId"])
-    print("Reply Message ID:", sent_reply["id"])
+    print("Step 2 Passed: Reply All sent")
 
-    assert sent_reply["threadId"] == thread_id
+    # Step 4: Verify thread ID
+    assert sent_reply["threadId"] == thread_id, (
+        "Reply All does not belong to original thread"
+    )
+
+    print("Step 3 Passed: Thread ID verified")
+
+    # Step 5: Verify Reply All recipients
+    reply_message = service.users().messages().get(
+        userId="me",
+        id=sent_reply["id"],
+        format="metadata",
+        metadataHeaders=["Subject", "To", "Cc"]
+    ).execute()
+
+    reply_headers = reply_message.get(
+        "payload", {}
+    ).get("headers", [])
+
+    reply_header_map = {
+        h["name"].lower(): h["value"]
+        for h in reply_headers
+    }
+
+    assert reply_header_map.get("to") == original_to, (
+        "Reply All To recipient verification failed"
+    )
+
+    if original_cc:
+        assert reply_header_map.get("cc") == original_cc, (
+            "Reply All CC recipient verification failed"
+        )
+
+    assert reply_header_map.get(
+        "subject", ""
+    ).lower().startswith("re:"), (
+        "Reply All subject verification failed"
+    )
+
+    # Step 6: Verify conversation
+    thread = service.users().threads().get(
+        userId="me",
+        id=thread_id,
+        format="full"
+    ).execute()
+
+    assert len(thread.get("messages", [])) >= 2, (
+        "Reply All was not found in original conversation"
+    )
+
+    print("Step 4 Passed: Reply All recipients verified")
+    print("Step 5 Passed: Conversation verified")
+
+    print("\nREPLY ALL TEST PASSED")

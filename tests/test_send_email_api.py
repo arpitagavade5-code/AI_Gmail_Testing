@@ -46,7 +46,35 @@ def test_send_email():
         userId="me", body=body
     ).execute()
 
-    print("\nEmail sent successfully!")
-    print("Message ID:", sent_message["id"])
+    message_id = sent_message["id"]
+    assert message_id, "Message ID was not returned"
 
-    assert sent_message["id"], "Message ID was not returned"
+    print("\nEmail sent successfully!")
+    print("Message ID:", message_id)
+
+    # Verify the sent message
+    retrieved_message = service.users().messages().get(
+        userId="me",
+        id=message_id,
+        format="full"
+    ).execute()
+
+    # Verify SENT label
+    labels = retrieved_message.get("labelIds", [])
+    assert "SENT" in labels, "Email was not found in Sent status"
+
+    # Verify recipient and subject
+    headers = retrieved_message["payload"]["headers"]
+
+    header_dict = {
+        header["name"].lower(): header["value"]
+        for header in headers
+    }
+
+    assert recipient.lower() in header_dict.get("to", "").lower()
+    assert header_dict.get("subject") == "QA Automation Test Email"
+
+    print("Sent label verified.")
+    print("Recipient verified.")
+    print("Subject verified.")
+    print("Send email test passed.")
