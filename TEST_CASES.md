@@ -175,3 +175,17 @@ They can be used as a reference for manual testing, API automation, regression t
 | Actual Result | Email was found in Inbox. Attachment was downloaded and content matched successfully. |
 | Status | PASS |
 | Test Type | Gmail API Automation |
+
+### Test Case: Gmail Language Settings Retrieval
+
+| Field | Details |
+|---|---|
+| Test Case ID | TC_SETTINGS_01 |
+| Test Scenario | Retrieve Gmail display language settings |
+| Test Objective | Verify that Gmail language settings can be retrieved using the Gmail API |
+| Preconditions | Gmail API authorization is available |
+| Test Steps | 1. Connect to Gmail API. 2. Retrieve language settings. 3. Verify the response. |
+| Expected Result | Gmail language settings are retrieved successfully. |
+| Actual Result | Display language returned as `en`. |
+| Status | PASS |
+| Test Type | Gmail API Automation |
