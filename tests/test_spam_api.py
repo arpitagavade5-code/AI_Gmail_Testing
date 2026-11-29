@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 
@@ -15,7 +14,6 @@ SCOPES = [
 
 def test_mark_email_spam_and_not_spam():
 
-    # Get test recipient
     recipient = os.getenv("GMAIL_TEST_RECIPIENT")
 
     if not recipient:
@@ -25,16 +23,14 @@ def test_mark_email_spam_and_not_spam():
 
     assert recipient, "Recipient email address is required"
 
-    # Authenticate with Gmail API
     creds = Credentials.from_authorized_user_file(
-        str(TOKEN_FILE),
-        SCOPES
+        str(TOKEN_FILE), SCOPES
     )
 
     service = build("gmail", "v1", credentials=creds)
 
-    # Find a test email
-    query = f"to:{recipient}"
+    # Search only for our project test email
+    query = f"to:{recipient} subject:'QA Automation Test Email'"
 
     results = service.users().messages().list(
         userId="me",
@@ -44,13 +40,10 @@ def test_mark_email_spam_and_not_spam():
 
     messages = results.get("messages", [])
 
-    assert messages, f"No email found for recipient: {recipient}"
+    assert messages, "No matching QA test email found"
 
     message_id = messages[0]["id"]
 
-    print("\nEmail found:", message_id)
-
-    # Retrieve email
     message = service.users().messages().get(
         userId="me",
         id=message_id,
@@ -59,48 +52,37 @@ def test_mark_email_spam_and_not_spam():
 
     label_ids = message.get("labelIds", [])
 
-    # Mark email as Spam
+    # Mark as Spam
     if "SPAM" not in label_ids:
-
         service.users().messages().modify(
             userId="me",
             id=message_id,
             body={"addLabelIds": ["SPAM"]}
         ).execute()
 
-    # Verify email is in Spam
     spam_message = service.users().messages().get(
         userId="me",
         id=message_id,
         format="full"
     ).execute()
 
-    spam_labels = spam_message.get("labelIds", [])
+    assert "SPAM" in spam_message.get("labelIds", [])
 
-    assert "SPAM" in spam_labels, (
-        "Email was not moved to Spam"
-    )
+    print("QA test email marked as Spam.")
 
-    print("Email marked as Spam successfully!")
-
-    # Remove email from Spam (Not Spam)
+    # Restore email (Not Spam)
     service.users().messages().modify(
         userId="me",
         id=message_id,
         body={"removeLabelIds": ["SPAM"]}
     ).execute()
 
-    # Verify email is no longer in Spam
     restored_message = service.users().messages().get(
         userId="me",
         id=message_id,
         format="full"
     ).execute()
 
-    restored_labels = restored_message.get("labelIds", [])
+    assert "SPAM" not in restored_message.get("labelIds", [])
 
-    assert "SPAM" not in restored_labels, (
-        "Email is still marked as Spam"
-    )
-
-    print("Email removed from Spam successfully!")
+    print("QA test email removed from Spam.")

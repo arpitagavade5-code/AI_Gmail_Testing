@@ -162,3 +162,16 @@ The following test cases describe the planned validation scenarios. Actual resul
 These test cases provide a structured approach for validating Gmail functionality through positive, negative, boundary, and edge testing.
 
 They can be used as a reference for manual testing, API automation, regression testing, and AI-assisted QA activities.
+### Test Case: Received Email Attachment Download Verification
+
+| Field | Details |
+|---|---|
+| Test Case ID | TC_ATTACHMENT_02 |
+| Test Scenario | Verify attachment download from received email |
+| Test Objective | Verify that an attachment in an Inbox email can be retrieved and its content validated |
+| Preconditions | Gmail API authorization is available |
+| Test Steps | 1. Send an email with a text attachment to the dedicated test account. 2. Search for the email in Inbox. 3. Verify the Inbox label. 4. Retrieve the attachment. 5. Validate the downloaded file content. |
+| Expected Result | Email is available in Inbox, attachment is retrieved, and downloaded content matches the original content. |
+| Actual Result | Email was found in Inbox. Attachment was downloaded and content matched successfully. |
+| Status | PASS |
+| Test Type | Gmail API Automation |
