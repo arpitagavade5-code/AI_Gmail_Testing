@@ -138,3 +138,32 @@ Generated test results, reports, and potential defects are reviewed to avoid tre
 This project demonstrates a prototype AI-assisted QA framework for testing Gmail functionalities through API automation and specialized AI agents.
 
 The implementation provides practical experience in test design, Python automation, API validation, defect documentation, and test reporting. Complete live UI end-to-end automation remains a future enhancement.
+### Defect Reporting Status
+
+The project includes an AI Defect Identification Agent that analyzes observed failures and generates structured defect reports using Gemini AI.
+
+Defect reports include:
+- Bug title and description
+- Steps to reproduce
+- Expected and actual results
+- Suggested severity and priority
+- Environment and evidence
+- Possible root cause (hypothesis)
+- Recommended investigation
+
+**Current Status:** No new confirmed Gmail application defects are claimed in this project completion review. The agent is implemented for generating reports when testing evidence of a failure is provided. AI-generated analysis and hypothetical defects are not treated as confirmed application defects.
+### End-to-End Scenario Verification Status
+
+The five required end-to-end scenarios have been documented and their implementation files reviewed.
+
+| Scenario | Implementation reviewed | Execution status during this review |
+|---|---|---|
+| Compose with CC/BCC and verify Sent | `test_cc_bcc_api.py` | Not verified |
+| Reply and verify conversation | `test_reply_email_api.py` | Not verified |
+| Search by sender, subject, keyword and date | `test_search_api.py` | Not verified |
+| Create label, apply, archive and verify | `test_create_label_api.py` | Not verified |
+| Send, receive, download and validate attachment | `test_received_attachment_api.py` | Not verified |
+
+Code review confirms that implementations exist for these scenarios. However, reviewing code does not confirm that the scenarios passed during execution.
+
+The previously recorded pytest execution results are reported separately from this E2E scenario review.

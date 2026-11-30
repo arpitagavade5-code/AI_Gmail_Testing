@@ -189,3 +189,135 @@ They can be used as a reference for manual testing, API automation, regression t
 | Actual Result | Display language returned as `en`. |
 | Status | PASS |
 | Test Type | Gmail API Automation |
+### TC_ATTACHMENT_03 – Restricted Attachment File Type
+
+- **Objective:** Verify Gmail restricts prohibited attachment file types.
+- **Test Type:** Negative test
+- **Test Data:** `.exe` file (not uploaded)
+- **Expected Result:** Gmail should reject prohibited attachment file types and display a security warning.
+- **Actual Result:** Not executed. File upload was not attempted.
+- **Status:** Not Executed
+- **Note:** Gmail's official documentation confirms that `.exe` files are prohibited attachment types.
+### TC_SETTINGS_02 – Email Signature Verification
+
+- **Objective:** Verify Gmail automatically inserts the configured signature into new emails.
+- **Test Type:** Positive test
+- **Precondition:** A signature is configured and saved in Gmail settings.
+- **Test Steps:**
+  1. Open Gmail Settings.
+  2. Create a signature.
+  3. Set the signature as the default for new emails.
+  4. Save changes.
+  5. Open a new Compose window.
+- **Expected Result:** The configured signature automatically appears in the new email.
+- **Actual Result:** The signature appeared automatically in the Compose window.
+- **Status:** PASS
+### TC_SETTINGS_03 – Inbox Preference Verification
+
+- **Objective:** Verify Gmail displays the inbox according to the selected inbox type.
+- **Test Type:** Positive test
+- **Precondition:** Gmail is logged in.
+- **Test Steps:**
+  1. Open Gmail Settings.
+  2. Navigate to the Inbox tab.
+  3. Verify that Default inbox type is selected.
+  4. Return to the Inbox.
+  5. Verify that inbox category tabs are visible.
+- **Expected Result:** Gmail displays the inbox with category tabs according to the Default inbox type.
+- **Actual Result:** Default inbox type was selected, and inbox tabs were visible.
+- **Status:** PASS
+### TC_ATTACHMENT_04 – Received Email Attachment Download
+
+- **Objective:** Verify that an attachment received through Gmail can be downloaded and its content validated.
+- **Test Type:** Positive test
+- **Precondition:** Gmail API authentication is configured.
+- **Test Steps:**
+  1. Create an email with a text attachment.
+  2. Send the email to the dedicated test Gmail account.
+  3. Search for the email in the Inbox.
+  4. Retrieve the email using the Gmail API.
+  5. Locate and download the attachment.
+  6. Save the downloaded attachment.
+  7. Validate the downloaded file content.
+- **Expected Result:** The email is found in the Inbox, the attachment is downloaded successfully, and its content matches the original file.
+- **Actual Result:** Implemented in `test_received_attachment_api.py`. Execution not verified in this step.
+- **Status:** Not Verified
+### TC_E2E_04 – Create Label, Apply, Archive and Verify
+
+- **Objective:** Verify that an email can be labelled, archived, and accessed through the custom label.
+- **Test Type:** End-to-End API test
+- **Precondition:** Gmail API authentication is configured and a QA test email is available in Inbox.
+- **Test Steps:**
+  1. Connect to Gmail API.
+  2. Find or create the custom label `QA_AGENT_TEST`.
+  3. Find a test email in Inbox.
+  4. Apply the custom label to the email.
+  5. Archive the email.
+  6. Verify that the email is accessible through the custom label.
+- **Expected Result:** The email is labelled, removed from Inbox through archiving, and accessible through the custom label.
+- **Actual Result:** Implemented in `test_create_label_api.py`. Execution not verified in this step.
+- **Status:** Not Verified
+### TC_E2E_01 – Compose Email with CC/BCC and Verify Sent
+
+- **Objective:** Verify that an email can be composed with To, CC, and BCC recipients, sent, and retrieved.
+- **Test Type:** End-to-End API test
+- **Precondition:** Gmail API authentication is configured.
+- **Test Steps:**
+  1. Compose an email with To, CC, and BCC recipients.
+  2. Add the subject and email body.
+  3. Send the email.
+  4. Retrieve the sent message using the Gmail API.
+  5. Verify the To, CC, and BCC recipient headers.
+- **Expected Result:** The email is sent successfully and the recipient headers contain the expected recipients.
+- **Actual Result:** Implemented in `test_cc_bcc_api.py`. Execution not verified in this step.
+- **Status:** Not Verified
+### TC_E2E_02 – Reply and Verify Email Conversation
+
+- **Objective:** Verify that a reply is sent to an original email and linked to the correct conversation.
+- **Test Type:** End-to-End API test
+- **Precondition:** Gmail API authentication is configured and the original QA test email exists in Sent.
+- **Test Steps:**
+  1. Find the original test email in Sent.
+  2. Retrieve the sender, Message-ID, and thread ID.
+  3. Compose a reply with the expected subject and body.
+  4. Send the reply using the Gmail API.
+  5. Verify the reply belongs to the original thread.
+  6. Retrieve the complete conversation.
+  7. Verify the original email and reply exist in the conversation.
+  8. Verify the reply subject.
+- **Expected Result:** The reply is sent successfully and appears in the correct email conversation.
+- **Actual Result:** Implemented in `test_reply_email_api.py`. Execution not verified in this step.
+- **Status:** Not Verified
+### TC_E2E_03 – Search Emails by Sender, Subject, Keyword and Date
+
+- **Objective:** Verify that Gmail search retrieves emails using sender, subject, keyword, and date queries.
+- **Test Type:** End-to-End API test
+- **Precondition:** Gmail API authentication is configured and matching test emails are available.
+- **Test Steps:**
+  1. Search emails using the sender email address.
+  2. Verify that a matching sender is found.
+  3. Search emails using the subject.
+  4. Verify that a matching subject is found.
+  5. Search emails using a keyword.
+  6. Verify that search results are returned.
+  7. Search emails using a date range.
+  8. Verify that search results are returned.
+- **Expected Result:** Gmail returns matching emails for sender and subject searches, and returns results for the keyword and date-range queries.
+- **Actual Result:** Implemented in `test_search_api.py`. Execution not verified in this step.
+- **Status:** Not Verified
+### TC_E2E_05 – Send, Receive, Download and Validate Attachment
+
+- **Objective:** Verify that an email attachment can be sent, received, downloaded, and validated.
+- **Test Type:** End-to-End API test
+- **Precondition:** Gmail API authentication is configured and a dedicated test Gmail account is available.
+- **Test Steps:**
+  1. Create a test email with a text attachment.
+  2. Send the email to the dedicated test Gmail account.
+  3. Search for the email in the Inbox.
+  4. Retrieve the received email.
+  5. Locate the attachment.
+  6. Download the attachment.
+  7. Validate the downloaded attachment content.
+- **Expected Result:** The email is received, the attachment is downloaded successfully, and the downloaded content matches the original attachment.
+- **Actual Result:** Implemented in `test_received_attachment_api.py`. Execution not verified in this step.
+- **Status:** Not Verified
