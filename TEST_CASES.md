@@ -240,8 +240,8 @@ They can be used as a reference for manual testing, API automation, regression t
   6. Save the downloaded attachment.
   7. Validate the downloaded file content.
 - **Expected Result:** The email is found in the Inbox, the attachment is downloaded successfully, and its content matches the original file.
-- **Actual Result:** Implemented in `test_received_attachment_api.py`. Execution not verified in this step.
-- **Status:** Not Verified
+- - **Actual Result:** Email received, attachment downloaded, and attachment content validated successfully.
+- **Status:** PASSED
 ### TC_E2E_04 – Create Label, Apply, Archive and Verify
 
 - **Objective:** Verify that an email can be labelled, archived, and accessed through the custom label.
@@ -321,3 +321,73 @@ They can be used as a reference for manual testing, API automation, regression t
 - **Expected Result:** The email is received, the attachment is downloaded successfully, and the downloaded content matches the original attachment.
 - **Actual Result:** Implemented in `test_received_attachment_api.py`. Execution not verified in this step.
 - **Status:** Not Verified
+## Final E2E Scenario Execution Results
+
+**Execution date:** 30 November 2026
+**Execution method:** Gmail API using Python and pytest
+**Result:** 9 tests passed, 0 failures
+
+### Scenario 1: Compose, CC/BCC and Send
+- Email sent successfully.
+- Sent folder verification passed.
+- To recipient verified.
+- CC recipient verified.
+- BCC recipient verified.
+
+**Result: PASSED (1 test)**
+
+### Scenario 2: Reply and Forward
+**Reply:**
+- Original email found.
+- Reply sent successfully.
+- Thread ID verified.
+- Reply verified in conversation.
+
+**Forward:**
+- Original email found.
+- Original content extracted.
+- Forward email sent.
+- Forward recipient and subject verified.
+- Original content verified.
+
+**Result: PASSED (2 tests)**
+
+### Scenario 3: Email Search
+- Search by sender passed.
+- Search by subject passed.
+- Search by keyword passed.
+- Search by date passed.
+
+**Result: PASSED (4 tests)**
+
+Note: The date-search test used a broad date range from 2000 to 2100.
+
+### Scenario 4: Create Label, Apply and Archive
+- Gmail API connection successful.
+- QA_AGENT_TEST label ready.
+- Test email found.
+- Custom label applied.
+- Email archived successfully.
+- Archived email retrieved through the label.
+
+**Result: PASSED (1 test)**
+
+### Scenario 5: Attachment Download
+- Test email sent.
+- Email verified in Inbox.
+- Attachment downloaded.
+- Attachment content validated.
+
+**Result: PASSED (1 test)**
+
+### Overall Execution Summary
+
+| Metric | Result |
+|---|---:|
+| Total individual tests | 9 |
+| Passed | 9 |
+| Failed | 0 |
+| Skipped | 0 |
+| Execution status | PASSED |
+
+**Important:** These results represent individual Gmail API test executions. They do not establish complete live Gmail web UI automation or verification of every assignment requirement.

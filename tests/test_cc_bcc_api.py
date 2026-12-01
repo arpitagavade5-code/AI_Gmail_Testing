@@ -24,7 +24,7 @@ def test_send_email_with_cc_bcc():
 
     service = build("gmail", "v1", credentials=creds)
 
-    # Replace with your dedicated testing Gmail address
+    # Dedicated test Gmail account
     test_email = "agenticai1408@gmail.com"
 
     message = MIMEText(
@@ -58,6 +58,13 @@ def test_send_email_with_cc_bcc():
         format="full"
     ).execute()
 
+    # Verify email is in Sent folder
+    label_ids = retrieved_message.get("labelIds", [])
+    assert "SENT" in label_ids, "Email not found in Sent folder"
+
+    print("Sent folder verification passed.")
+
+    # Verify recipient headers
     headers = retrieved_message["payload"]["headers"]
 
     header_dict = {
@@ -72,4 +79,4 @@ def test_send_email_with_cc_bcc():
     print("To recipient verified.")
     print("CC recipient verified.")
     print("BCC recipient verified.")
-    print("CC and BCC test passed.")
+    print("E2E Scenario 1 validation completed.")
